@@ -53,16 +53,35 @@ intents.message_content = True
 intents.members = True          
 bot = commands.Bot(command_prefix=get_prefix, intents=intents)
 
-# --- SINCRONIZACIÓN DE COMANDOS ---
+@bot.event
+async def on_connect():
+    print("DEBUG: Discord Gateway conectado.", flush=True)
+
 @bot.event
 async def on_ready():
-    print(f'Bot iniciado como: {bot.user}')
+    print(f"DEBUG: on_ready ejecutado. Bot: {bot.user}", flush=True)
+    print(f"DEBUG: Servidores detectados: {len(bot.guilds)}", flush=True)
+
     try:
         synced = await bot.tree.sync()
-        print(f"Sincronizados {len(synced)} comandos slash")
+        print(f"Sincronizados {len(synced)} comandos slash", flush=True)
     except Exception as e:
-        print(f"Error sincronizando: {e}")
-    if not anuncio_semanal.is_running(): anuncio_semanal.start()
+        print(f"Error sincronizando: {repr(e)}", flush=True)
+
+    if not anuncio_semanal.is_running():
+        anuncio_semanal.start()
+
+@bot.event
+async def on_disconnect():
+    print("DEBUG: Discord Gateway desconectado.", flush=True)
+
+@bot.event
+async def on_resumed():
+    print("DEBUG: Sesión de Discord reanudada.", flush=True)
+
+
+
+
 
 # --- COMANDO PARA CAMBIAR PREFIJO (! Y /) ---
 @bot.command(name="prefijo")
